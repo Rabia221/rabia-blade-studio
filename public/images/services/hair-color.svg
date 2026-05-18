@@ -1,0 +1,13 @@
+﻿<svg width="900" height="600" viewBox="0 0 900 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="900" height="600" fill="#ECFDF5"/>
+  <rect x="70" y="70" width="760" height="460" rx="28" fill="url(#g)"/>
+  <rect x="190" y="180" width="520" height="240" rx="20" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="450" y="300" text-anchor="middle" fill="#0F172A" font-family="Arial, sans-serif" font-size="52" font-weight="700">Hair Coloring</text>
+  <text x="450" y="360" text-anchor="middle" fill="#475569" font-family="Arial, sans-serif" font-size="30">Rich tones and shine</text>
+  <defs>
+    <linearGradient id="g" x1="70" y1="70" x2="830" y2="530" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6EE7B7"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+</svg>
