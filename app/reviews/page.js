@@ -50,9 +50,21 @@ export default function ReviewsPage() {
                 What our clients say after every visit
               </h1>
               <p className="text-slate-300">
-                Honest experiences from customers who trusted Rabia Blade Studio
-                for their signature look.
+                Honest experiences from customers who trusted Rabia Blade Studio for their signature look.
               </p>
+
+              <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                {[
+                  { label: "Average Rating", value: "4.9★" },
+                  { label: "Client Satisfaction", value: "98%" },
+                  { label: "Repeat Visits", value: "75%" },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-3xl bg-slate-950/80 p-4 text-center">
+                    <p className="text-xl font-bold text-amber-400">{item.value}</p>
+                    <p className="mt-2 text-sm text-slate-400">{item.label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <Image

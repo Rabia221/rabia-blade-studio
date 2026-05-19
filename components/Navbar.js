@@ -62,6 +62,12 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/booking"
+            className="rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
+          >
+            Book Now
+          </Link>
         </div>
       </div>
 
@@ -83,6 +89,13 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ))}
+              <Link
+                href="/booking"
+                className="mt-2 block rounded-full bg-amber-400 px-4 py-3 text-center text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
+                onClick={() => setMenuOpen(false)}
+              >
+                Book Now
+              </Link>
             </div>
           </div>
         </>
