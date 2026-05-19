@@ -8,6 +8,7 @@ export default function AdminPage() {
   const [bookings, setBookings] = useState([]);
   const [services, setServices] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -27,27 +28,30 @@ export default function AdminPage() {
       setLoading(true);
       setError("");
 
-      const [bookingRes, serviceRes, reviewRes, galleryRes] = await Promise.all([
+      const [bookingRes, serviceRes, reviewRes, galleryRes, messagesRes] = await Promise.all([
         fetch("/api/booking", { cache: "no-store" }),
         fetch("/api/services", { cache: "no-store" }),
         fetch("/api/reviews", { cache: "no-store" }),
         fetch("/api/gallery-images", { cache: "no-store" }),
+        fetch("/api/contact", { cache: "no-store" }),
       ]);
 
-      const [bookingData, serviceData, reviewData, galleryData] = await Promise.all([
+      const [bookingData, serviceData, reviewData, galleryData, messagesData] = await Promise.all([
         bookingRes.json(),
         serviceRes.json(),
         reviewRes.json(),
         galleryRes.json(),
+        messagesRes.json(),
       ]);
 
-      if (!bookingRes.ok || !serviceRes.ok || !reviewRes.ok || !galleryRes.ok) {
+      if (!bookingRes.ok || !serviceRes.ok || !reviewRes.ok || !galleryRes.ok || !messagesRes.ok) {
         throw new Error("Failed to load admin panel data.");
       }
 
       setBookings(Array.isArray(bookingData.data) ? bookingData.data : []);
       setServices(Array.isArray(serviceData.data) ? serviceData.data : []);
       setReviews(Array.isArray(reviewData.data) ? reviewData.data : []);
+      setMessages(Array.isArray(messagesData.data) ? messagesData.data : []);
       setGalleryImages(Array.isArray(galleryData.data) ? galleryData.data : []);
     } catch (fetchError) {
       setError(fetchError.message || "Unable to load admin panel.");
@@ -211,6 +215,25 @@ export default function AdminPage() {
     setShowGalleryPicker(false);
   };
 
+  const deleteMessage = async (id) => {
+    try {
+      setError("");
+      setSuccess("");
+
+      const res = await fetch(`/api/contact/${id}`, { method: "DELETE" });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete message.");
+      }
+
+      setSuccess("Message deleted.");
+      fetchAdminData();
+    } catch (actionError) {
+      setError(actionError.message || "Failed to delete message.");
+    }
+  };
+
   const deleteReview = async (id) => {
     try {
       setError("");
@@ -241,7 +264,7 @@ export default function AdminPage() {
           <div>
             <h1 className="text-3xl font-black text-slate-900">Admin Panel</h1>
             <p className="mt-1 text-sm text-slate-600">
-              Manage bookings, services, and reviews.
+              Manage bookings, services, reviews, and messages.
             </p>
           </div>
           <button
@@ -254,7 +277,7 @@ export default function AdminPage() {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          {["overview", "bookings", "services", "reviews"].map((tab) => (
+          {["overview", "bookings", "services", "reviews", "messages"].map((tab) => (
             <button
               key={tab}
               type="button"
@@ -289,11 +312,12 @@ export default function AdminPage() {
         ) : null}
 
         {!loading && activeTab === "overview" ? (
-          <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <StatCard label="Total Bookings" value={bookings.length} />
             <StatCard label="Pending Bookings" value={pendingCount} />
             <StatCard label="Total Services" value={services.length} />
             <StatCard label="Total Reviews" value={reviews.length} />
+            <StatCard label="Total Messages" value={messages.length} />
           </section>
         ) : null}
 
@@ -550,6 +574,51 @@ export default function AdminPage() {
                 </div>
               ))
             )}
+          </section>
+        ) : null}
+
+        {!loading && activeTab === "messages" ? (
+          <section className="mt-8 overflow-x-auto">
+            <table className="min-w-full overflow-hidden rounded-xl border border-slate-200">
+              <thead className="bg-slate-900 text-left text-xs uppercase tracking-wide text-slate-200">
+                <tr>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Email</th>
+                  <th className="px-4 py-3">Message</th>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 bg-white text-sm text-slate-700">
+                {messages.length === 0 ? (
+                  <tr>
+                    <td className="px-4 py-4 text-center text-slate-500" colSpan={5}>
+                      No messages yet.
+                    </td>
+                  </tr>
+                ) : (
+                  messages.map((msg) => (
+                    <tr key={msg._id}>
+                      <td className="px-4 py-3 font-semibold text-slate-900">{msg.name}</td>
+                      <td className="px-4 py-3 text-slate-600">{msg.email}</td>
+                      <td className="px-4 py-3 max-w-xs text-slate-600">{msg.message}</td>
+                      <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                        {new Date(msg.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => deleteMessage(msg._id)}
+                          className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-500"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </section>
         ) : null}
       </div>

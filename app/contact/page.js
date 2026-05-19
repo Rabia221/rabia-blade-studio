@@ -1,7 +1,39 @@
+"use client";
+
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export default function ContactPage() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [status, setStatus] = useState({ success: "", error: "", submitting: false });
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setStatus({ success: "", error: "", submitting: false });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ success: "", error: "", submitting: true });
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to send message.");
+
+      setStatus({ success: data.message, error: "", submitting: false });
+      setForm({ name: "", email: "", message: "" });
+    } catch (error) {
+      setStatus({ success: "", error: error.message || "Something went wrong.", submitting: false });
+    }
+  };
+
   return (
     <>
       <Navbar />
@@ -38,25 +70,48 @@ export default function ContactPage() {
               <h2 className="text-3xl font-semibold">Send a message</h2>
               <p className="mt-3 text-slate-300">Tell us about your appointment and preferred time.</p>
 
-              <form className="mt-8 space-y-4">
+              <form onSubmit={handleSubmit} className="mt-8 space-y-4">
                 <input
                   type="text"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
                   placeholder="Your name"
+                  required
                   className="w-full rounded-3xl border border-slate-700/50 bg-slate-950/90 px-4 py-3 text-white outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20"
                 />
                 <input
                   type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
                   placeholder="Your email"
+                  required
                   className="w-full rounded-3xl border border-slate-700/50 bg-slate-950/90 px-4 py-3 text-white outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20"
                 />
                 <textarea
+                  name="message"
+                  value={form.message}
+                  onChange={handleChange}
                   placeholder="Write your message"
                   rows="5"
+                  required
                   className="w-full rounded-3xl border border-slate-700/50 bg-slate-950/90 px-4 py-3 text-white outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20"
                 />
 
-                <button className="inline-flex w-full items-center justify-center rounded-3xl bg-sky-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-400">
-                  Send Message
+                {status.error && (
+                  <p className="rounded-3xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 ring-1 ring-rose-500/20">{status.error}</p>
+                )}
+                {status.success && (
+                  <p className="rounded-3xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 ring-1 ring-emerald-500/20">{status.success}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={status.submitting}
+                  className="inline-flex w-full items-center justify-center rounded-3xl bg-sky-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:bg-slate-600"
+                >
+                  {status.submitting ? "Sending..." : "Send Message"}
                 </button>
               </form>
             </div>
